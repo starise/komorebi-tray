@@ -128,6 +128,10 @@ Class KomorebiTray
   ; Put the tray into a waiting state.
   static waiting() {
     SetTimer(this.statusUpdater, 0)
+    ; Forget the old state so reconnecting shows nothing stale.
+    Komorebi.display := 0
+    Komorebi.workspace := 0
+    Komorebi.isPaused := false
     Komorebi.displayLast := 0
     Komorebi.workspaceLast := 0
     ; Disable the pause menu
