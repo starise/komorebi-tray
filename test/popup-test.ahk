@@ -1,5 +1,6 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
+#ErrorStdOut
 
 #Include ..\lib\Popup.ahk
 
@@ -20,24 +21,22 @@ if (multipleLines.height <= singleLine.height) {
   throw Error("Popup multiline measurement failed.")
 }
 
-if (MonitorGetCount() > 1) {
-  Popup.new("Second monitor", 50, 2)
-  MonitorGetWorkArea(2, &left, &top, &right, &bottom)
-  WinGetPos(&x, &y, &width, &height, "ahk_id " popupHwnd)
-  if (x != Round((left + right - width) / 2)
-    or y != bottom - height - Popup.BOTTOM_OFFSET) {
-    throw Error("Popup was not placed on the requested monitor.")
-  }
+; The popup centres on the work area komorebi reports for its display.
+area := {left: 200, top: 100, right: 1000, bottom: 700}
+Popup.new("Given area", 50, area)
+WinGetPos(&x, &y, &width, &height, "ahk_id " popupHwnd)
+if (x != Round((area.left + area.right - width) / 2)
+  or y != area.bottom - height - Popup.BOTTOM_OFFSET) {
+  throw Error("Popup was not placed on the given work area.")
 }
 
-; Komorebi can report a physical output that Windows merges in clone mode.
-; An unavailable monitor must fall back to the primary logical display.
-Popup.new("Unavailable monitor", 50, MonitorGetCount() + 1)
-MonitorGetWorkArea(1, &left, &top, &right, &bottom)
+; Without an area, messages use the primary display.
+Popup.new("Primary display", 50)
+MonitorGetWorkArea(MonitorGetPrimary(), &left, &top, &right, &bottom)
 WinGetPos(&x, &y, &width, &height, "ahk_id " popupHwnd)
 if (x != Round((left + right - width) / 2)
   or y != bottom - height - Popup.BOTTOM_OFFSET) {
-  throw Error("Popup did not fall back to the primary monitor.")
+  throw Error("Popup did not use the primary display.")
 }
 
 Popup.new("Message 1", 2000)
