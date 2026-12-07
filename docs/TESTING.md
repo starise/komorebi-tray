@@ -15,6 +15,7 @@ AutoHotkey.exe .\komorebi-tray.ahk
 | Popup       | `test/popup-test.ahk`                    | focus retention, placement/DPI, no AppStarting cursor                         |
 | Pipe errors | `test/events-test.ahk`                    | waiting state; a paused komorebi is resumed only after a repeated bad pipe    |
 | Events      | `test/event-state-test.ahk`              | a valid event updates all state; a bad event changes none                     |
+| Disconnect  | `test/disconnect-state-test.ahk`         | stop while paused, start externally: neutral icon and "Pause", no popup       |
 | Pipe/events | `test/pipe-test.ahk` (requires komorebi) | external stop/restart reconnects; malformed/large events do not corrupt state |
 | Settings    | `test/settings-test.ahk`                 | expected key only changes                                                     |
 | Profiles    | `test/profile-selection-test.ahk`        | missing key falls back to the first profile; missing profile shows a popup    |
