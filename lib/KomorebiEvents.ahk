@@ -20,7 +20,12 @@ Class KomorebiEvents
 
   ; Start listening to komorebi named pipe.
   static start() {
-    this.pipe.create()
+    ; The pipe allows one instance: another tray already owns it.
+    if (not this.pipe.create()) {
+      MsgBox("Another Komorebi Tray seems to be running: the pipe "
+        . "\\.\pipe\" this.pipeName " is in use.", "Komorebi Tray", "Iconx")
+      ExitApp(1)
+    }
     this.openConnection()
     SetTimer(this.listener, 10)
   }
