@@ -15,7 +15,12 @@ class BadPipe
   connect() => 0
   disconnect() => 0
   closeHandle() => 0
-  getData() => this.event
+  ; Serve the event once, like a real pipe read.
+  getData() {
+    event := this.event
+    this.event := false
+    return event
+  }
 }
 
 commandCalls := 0
@@ -83,7 +88,6 @@ pipe.event := '{"state":{"is_paused":false,"monitors":{"focused":0,"elements":'
   . '[{"name":"D","workspaces":{"focused":0,"elements":[{"name":"W"}]}}]}}}'
 KomorebiEvents.listen()
 pipe.lastErrorCode := pipe.ERROR_BAD_PIPE
-pipe.event := false
 KomorebiEvents.listen()
 expect("bad pipe after an event", 5, 1)
 
