@@ -22,14 +22,9 @@ AutoHotkey.exe .\komorebi-tray.ahk
 | Profiles    | `test/profile-selection-test.ahk`        | missing key falls back to the first profile; missing profile shows a popup    |
 | Theme/icons | `test/theme-test.ahk`                    | switch Windows light/dark mode and open the tray menu                         |
 
-Run one script at a time:
-
-```powershell
-AutoHotkey.exe .\test\popup-test.ahk
-```
-
-Events, pipe, settings and profile lifecycle tests exit non-zero on failure
-and print the reason to stdout:
+Run one script at a time from PowerShell (Git Bash rewrites `/ErrorStdOut`
+into a path). Every script exits non-zero on failure and prints the reason;
+runtime errors fail the same way instead of opening a dialog:
 
 ```powershell
 AutoHotkey.exe /ErrorStdOut .\test\settings-test.ahk | Out-String; $LASTEXITCODE
