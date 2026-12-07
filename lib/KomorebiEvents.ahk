@@ -20,7 +20,12 @@ Class KomorebiEvents
 
   ; Start listening to komorebi named pipe.
   static start() {
-    this.pipe.create()
+    ; The pipe allows one instance: another tray already owns it.
+    if (not this.pipe.create()) {
+      MsgBox("Another Komorebi Tray seems to be running: the pipe "
+        . "\\.\pipe\" this.pipeName " is in use.", "Komorebi Tray", "Iconx")
+      ExitApp(1)
+    }
     this.openConnection()
     SetTimer(this.listener, 10)
   }
@@ -92,12 +97,21 @@ Class KomorebiEvents
         isPaused := state["is_paused"]
         displayName := displayData["name"]
         workspaceName := workspaceData["name"]
+        ; komorebi sizes are physical pixels; right/bottom are width/height.
+        size := displayData["work_area_size"]
+        workArea := {
+          left: size["left"],
+          top: size["top"],
+          right: size["left"] + size["right"],
+          bottom: size["top"] + size["bottom"]
+        }
 
         this.lastEvent := event
         this.badPipeCount := 0
         Komorebi.isPaused := isPaused
         Komorebi.display := display
         Komorebi.displayName := displayName
+        Komorebi.workArea := workArea
         Komorebi.workspace := workspace
         Komorebi.workspaceName := workspaceName
           ? workspaceName

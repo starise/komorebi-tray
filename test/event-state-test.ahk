@@ -2,6 +2,9 @@
 #SingleInstance Force
 #ErrorStdOut
 
+; Runtime errors still open a dialog under #ErrorStdOut: fail instead.
+OnError((e, *) => (FileAppend("FAIL: " e.Message "`n", "*"), ExitApp(1)))
+
 #Include ..\lib\KomorebiEvents.ahk
 
 ; Serves queued events without a real pipe or komorebi.
@@ -37,9 +40,12 @@ stateEvent(paused, display, workspace, displayName?, workspaceName?) {
   }
   monitors := []
   loop 2 {
+    ; Side-by-side 1920x1080 displays; komorebi's right/bottom are sizes.
     monitor := Map("workspaces", Map(
       "focused", workspace - 1,
       "elements", workspaces
+    ), "work_area_size", Map(
+      "left", (A_Index - 1) * 1920, "top", 0, "right", 1920, "bottom", 1080
     ))
     if (IsSet(displayName)) {
       monitor["name"] := displayName
@@ -86,6 +92,12 @@ KomorebiTray.DefineProp("updateStatus", { Call: updateStub })
 
 applyEvent(stateEvent(false, 2, 3, "DISPLAY2", "Code"))
 expectState("valid event", 0, 2, "DISPLAY2", 3, "Code")
+area := Komorebi.workArea
+if (area.left != 1920 or area.top != 0 or area.right != 3840
+  or area.bottom != 1080) {
+  failures.Push("work area: " area.left "," area.top "," area.right ","
+    . area.bottom ", expected 1920,0,3840,1080")
+}
 expectUpdates("valid event", 1)
 
 applyEvent(stateEvent(true, 1, 2, "DISPLAY1", ""))
