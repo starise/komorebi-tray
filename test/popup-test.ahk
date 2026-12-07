@@ -24,23 +24,33 @@ if (multipleLines.height <= singleLine.height) {
   throw Error("Popup multiline measurement failed.")
 }
 
-; The popup centres on the work area komorebi reports for its display.
-area := {left: 200, top: 100, right: 1000, bottom: 700}
-Popup.new("Given area", 50, area)
-WinGetPos(&x, &y, &width, &height, "ahk_id " popupHwnd)
-if (x != Round((area.left + area.right - width) / 2)
-  or y != area.bottom - height - Popup.BOTTOM_OFFSET) {
-  throw Error("Popup was not placed on the given work area.")
+; Each komorebi display name maps to its Windows monitor work area.
+expectPlaced(display, monitor) {
+  Popup.new("Display " display, 50, display)
+  MonitorGetWorkArea(monitor, &left, &top, &right, &bottom)
+  WinGetPos(&x, &y, &width, &height, "ahk_id " Popup.hwnd)
+  if (x != Round((left + right - width) / 2)
+    or y != bottom - height - Popup.BOTTOM_OFFSET) {
+    throw Error("Popup for '" display "' was not on monitor " monitor ".")
+  }
+  ; Ask Windows which monitor holds the popup: independent of DPI coordinates.
+  info := Buffer(104, 0) ; MONITORINFOEXW
+  NumPut("UInt", info.Size, info)
+  DllCall("User32\GetMonitorInfoW", "Ptr",
+    DllCall("User32\MonitorFromWindow", "Ptr", Popup.hwnd, "UInt", 0, "Ptr"),
+    "Ptr", info)
+  if (StrGet(info.Ptr + 40, "UTF-16") != MonitorGetName(monitor)) {
+    throw Error("Windows puts the popup for '" display "' on "
+      . StrGet(info.Ptr + 40, "UTF-16") ".")
+  }
+}
+loop MonitorGetCount() {
+  expectPlaced(SubStr(MonitorGetName(A_Index), 5), A_Index)
 }
 
-; Without an area, messages use the primary display.
-Popup.new("Primary display", 50)
-MonitorGetWorkArea(MonitorGetPrimary(), &left, &top, &right, &bottom)
-WinGetPos(&x, &y, &width, &height, "ahk_id " popupHwnd)
-if (x != Round((left + right - width) / 2)
-  or y != bottom - height - Popup.BOTTOM_OFFSET) {
-  throw Error("Popup did not use the primary display.")
-}
+; Unknown or missing names use the primary display.
+expectPlaced("NO-SUCH-DISPLAY", MonitorGetPrimary())
+expectPlaced("", MonitorGetPrimary())
 
 Popup.new("Message 1", 2000)
 
