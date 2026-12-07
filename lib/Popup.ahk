@@ -69,17 +69,19 @@ Class Popup
   }
 
   ; Update and reveal the persistent popup without showing or recreating it.
-  static new(message, timer := this.DEFAULT_TIMER, monitor := 1) {
+  ; area: {left, top, right, bottom} in physical pixels; primary work area
+  ; when omitted.
+  static new(message, timer := this.DEFAULT_TIMER, area := "") {
     this.initialize()
     textSize := this.measure(message)
     width := textSize.width + this.PADDING_X * 2 + this.chromeWidth
     height := textSize.height + this.PADDING_Y * 2 + this.chromeHeight
-    ; Cloned displays can appear separately in komorebi but as one logical
-    ; monitor to Windows. Keep popup feedback available on the primary display.
-    if (monitor < 1 or monitor > MonitorGetCount()) {
-      monitor := 1
+    if (area) {
+      left := area.left, top := area.top
+      right := area.right, bottom := area.bottom
+    } else {
+      MonitorGetWorkArea(MonitorGetPrimary(), &left, &top, &right, &bottom)
     }
-    MonitorGetWorkArea(monitor, &left, &top, &right, &bottom)
 
     this.textControl.Value := message
     ; Place the text inside the client-area padding.
