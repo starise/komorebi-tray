@@ -90,8 +90,7 @@ expect("bad pipe after resume", 4, 1)
 ; A valid event proves the connection worked and restarts the count.
 pipe.lastErrorCode := 0
 pipe.event := '{"state":{"is_paused":false,"monitors":{"focused":0,"elements":'
-  . '[{"name":"D","work_area_size":{"left":0,"top":0,"right":1,"bottom":1},'
-  . '"workspaces":{"focused":0,"elements":[{"name":"W"}]}}]}}}'
+  . '[{"name":"D","workspaces":{"focused":0,"elements":[{"name":"W"}]}}]}}}'
 KomorebiEvents.listen()
 pipe.lastErrorCode := pipe.ERROR_BAD_PIPE
 KomorebiEvents.listen()

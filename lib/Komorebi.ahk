@@ -23,8 +23,6 @@ Class Komorebi
   static displayLast := 0
   ; Name of current focused display.
   static displayName := ""
-  ; Work area of the focused display: {left, top, right, bottom} edges.
-  static workArea := ""
   ; Number of current focused workspace.
   static workspace := 0
   ; Name of the current workspace.

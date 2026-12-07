@@ -69,19 +69,21 @@ Class Popup
   }
 
   ; Update and reveal the persistent popup without showing or recreating it.
-  ; area: {left, top, right, bottom} in physical pixels; primary work area
-  ; when omitted.
-  static new(message, timer := this.DEFAULT_TIMER, area := "") {
+  ; display: komorebi monitor name (e.g. "DISPLAY2"); primary when not found.
+  static new(message, timer := this.DEFAULT_TIMER, display := "") {
     this.initialize()
     textSize := this.measure(message)
     width := textSize.width + this.PADDING_X * 2 + this.chromeWidth
     height := textSize.height + this.PADDING_Y * 2 + this.chromeHeight
-    if (area) {
-      left := area.left, top := area.top
-      right := area.right, bottom := area.bottom
-    } else {
-      MonitorGetWorkArea(MonitorGetPrimary(), &left, &top, &right, &bottom)
+    ; Match by device name: komorebi indices can differ from Windows numbers,
+    ; and komorebi's physical pixels differ from this script's DPI coordinates.
+    monitor := MonitorGetPrimary()
+    loop MonitorGetCount() {
+      if (MonitorGetName(A_Index) = "\\.\" display) {
+        monitor := A_Index
+      }
     }
+    MonitorGetWorkArea(monitor, &left, &top, &right, &bottom)
 
     this.textControl.Value := message
     ; Place the text inside the client-area padding.

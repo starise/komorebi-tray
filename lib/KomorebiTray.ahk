@@ -207,7 +207,7 @@ Class KomorebiTray
         }
       }
       A_IconTip := Komorebi.workspaceName " @ " Komorebi.displayName
-      Popup.new(Komorebi.workspaceName, 2000, Komorebi.workArea)
+      Popup.new(Komorebi.workspaceName, 2000, Komorebi.displayName)
     }
     if (Komorebi.isPaused and not this.menuPaused) {
       this.mainMenu.Rename(this.pauseName, "Resume")
