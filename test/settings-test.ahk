@@ -1,23 +1,19 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
+#ErrorStdOut
 
 #Include ..\lib\Settings.ahk
 
-Settings.configFile := "test.ini"
+Settings.configFile := A_Temp "\komorebi-tray-settings-test-" A_TickCount ".ini"
 
 Settings.save("default.ahk", "active", "profiles")
-
 currentProfile := Settings.load("active", "profiles")
+FileDelete(Settings.configFile)
 
-OutputDebug(Format("Current profile is: {}", currentProfile))
+if (currentProfile != "default.ahk") {
+  FileAppend("FAIL: read back '" currentProfile "'.`n", "*")
+  ExitApp(1)
+}
 
-MsgBox(
-  Format("Reading {1}: `n`n{2}",
-    Settings.configFile,
-    FileRead(Settings.configFile)
-  )
-)
-
-Sleep(1000)
-
-FileDelete Settings.configFile
+FileAppend("PASS: settings round trip.`n", "*")
+ExitApp(0)
