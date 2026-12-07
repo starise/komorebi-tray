@@ -1,4 +1,8 @@
 #Requires AutoHotkey v2.0
+#ErrorStdOut
+
+; Runtime errors still open a dialog under #ErrorStdOut: fail instead.
+OnError((e, *) => (FileAppend("FAIL: " e.Message "`n", "*"), ExitApp(1)))
 
 trayIconPath := ""
 TraySetIcon(path) {

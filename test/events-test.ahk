@@ -2,6 +2,9 @@
 #SingleInstance Force
 #ErrorStdOut
 
+; Runtime errors still open a dialog under #ErrorStdOut: fail instead.
+OnError((e, *) => (FileAppend("FAIL: " e.Message "`n", "*"), ExitApp(1)))
+
 #Include ..\lib\KomorebiEvents.ahk
 
 class BadPipe
