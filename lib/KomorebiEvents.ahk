@@ -54,8 +54,12 @@ Class KomorebiEvents
 
   ; Listen to komorebi messages on the pipe.
   static listen() {
-    ; Try to grab new event to evaluate
-    event := this.pipe.getData()
+    ; Drain every queued event: only the latest state matters.
+    event := ""
+    while (data := this.pipe.getData()) {
+      event := data
+    }
+    ; The last read ended the loop, so its error is the current one.
     pipeError := this.pipe.lastErrorCode
 
     ; The connection has been lost, maybe komorebi has been stopped.

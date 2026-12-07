@@ -10,9 +10,17 @@ class FakePipe
   ERROR_BROKEN_PIPE := 109
   ERROR_BAD_PIPE := 230
   lastErrorCode := 0
+  ; Error code set once the queue is empty.
+  endError := 0
   events := []
 
-  getData() => this.events.Length ? this.events.RemoveAt(1) : false
+  disconnect() => 0
+  closeHandle() => 0
+
+  getData() {
+    this.lastErrorCode := this.events.Length ? 0 : this.endError
+    return this.events.Length ? this.events.RemoveAt(1) : false
+  }
 }
 
 failures := []
@@ -78,7 +86,27 @@ expectState("monitor without name", 0, 2, "DISPLAY2", 3, "Code")
 applyEvent(stateEvent(true, 1, 1, "DISPLAY1"))
 expectState("workspace without name", 0, 2, "DISPLAY2", 3, "Code")
 
+KomorebiEvents.pipe.events.Push(stateEvent(false, 1, 1, "DISPLAY1", "Mail"))
+KomorebiEvents.pipe.events.Push(stateEvent(true, 2, 2, "DISPLAY2", "Web"))
+applyEvent(stateEvent(false, 1, 3, "DISPLAY1", "Chat"))
+expectState("queued events", 0, 1, "DISPLAY1", 3, "Chat")
+
+waitingCalls := 0
+waitingStub(*) {
+  global waitingCalls
+  waitingCalls++
+}
+notRunningStub(*) => false
+Komorebi.DefineProp("isRunning", { Get: notRunningStub })
+KomorebiTray.DefineProp("waiting", { Call: waitingStub })
+KomorebiEvents.pipe.endError := KomorebiEvents.pipe.ERROR_BROKEN_PIPE
+applyEvent(stateEvent(true, 2, 2, "DISPLAY2", "Web"))
+if (waitingCalls != 1) {
+  failures.Push("queue ending on broken pipe: waiting=" waitingCalls)
+}
+
 SetTimer(KomorebiEvents.listener, 0)
+SetTimer(KomorebiEvents.waiter, 0)
 
 if (failures.Length) {
   for failure in failures {
