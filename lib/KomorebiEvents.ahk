@@ -15,6 +15,8 @@ Class KomorebiEvents
   static listener := ObjBindMethod(this, "listen")
   ; Method to wait for komorebi to be launched.
   static waiter := ObjBindMethod(this, "wait")
+  ; Consecutive connections that komorebi never joined.
+  static badPipeCount := 0
 
   ; Start listening to komorebi named pipe.
   static start() {
@@ -62,8 +64,14 @@ Class KomorebiEvents
       or pipeError = this.pipe.ERROR_BAD_PIPE) {
       KomorebiEvents.stop()
       KomorebiTray.waiting()
-      if (pipeError = this.pipe.ERROR_BAD_PIPE and Komorebi.isRunning) {
-        Komorebi.togglePause()
+      ; A paused komorebi ignores subscribe-pipe, but so does one that is
+      ; still starting. Only a repeated failure means it is paused.
+      if (pipeError = this.pipe.ERROR_BAD_PIPE) {
+        this.badPipeCount := Komorebi.isRunning ? this.badPipeCount + 1 : 0
+        if (this.badPipeCount >= 2) {
+          this.badPipeCount := 0
+          Komorebi.togglePause()
+        }
       }
       SetTimer(this.waiter, 2000)
       return
@@ -82,6 +90,7 @@ Class KomorebiEvents
         workspaceName := workspaceData["name"]
 
         this.lastEvent := event
+        this.badPipeCount := 0
         Komorebi.isPaused := isPaused
         Komorebi.display := display
         Komorebi.displayName := displayName

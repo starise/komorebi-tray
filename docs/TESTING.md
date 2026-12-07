@@ -13,7 +13,7 @@ AutoHotkey.exe .\komorebi-tray.ahk
 | Change      | Run                                      | Also verify                                                                   |
 | ----------- | ---------------------------------------- | ----------------------------------------------------------------------------- |
 | Popup       | `test/popup-test.ahk`                    | focus retention, placement/DPI, no AppStarting cursor                         |
-| Pipe errors | `test/events-test.ahk`                    | absent komorebi enters waiting state without retrying commands                |
+| Pipe errors | `test/events-test.ahk`                    | waiting state; a paused komorebi is resumed only after a repeated bad pipe    |
 | Events      | `test/event-state-test.ahk`              | a valid event updates all state; a bad event changes none                     |
 | Pipe/events | `test/pipe-test.ahk` (requires komorebi) | external stop/restart reconnects; malformed/large events do not corrupt state |
 | Settings    | `test/settings-test.ahk`                 | expected key only changes                                                     |

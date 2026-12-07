@@ -8,19 +8,27 @@ class BadPipe
 {
   ERROR_BROKEN_PIPE := 109
   ERROR_BAD_PIPE := 230
-  lastErrorCode => this.ERROR_BAD_PIPE
+  lastErrorCode := this.ERROR_BAD_PIPE
+  event := false
 
   create() => 0
   connect() => 0
   disconnect() => 0
   closeHandle() => 0
-  getData() => false
+  ; Serve the event once, like a real pipe read.
+  getData() {
+    event := this.event
+    this.event := false
+    return event
+  }
 }
 
 commandCalls := 0
 waitingCalls := 0
+running := false
+failures := []
 
-notRunningStub(*) => false
+isRunningStub(*) => running
 
 togglePauseStub(*) {
   global commandCalls
@@ -38,28 +46,60 @@ waitingStub(*) {
   KomorebiTray.currentIcon := "app"
 }
 
-Komorebi.DefineProp("isRunning", { Get: notRunningStub })
+expect(label, waiting, commands) {
+  global failures, waitingCalls, commandCalls
+  if (waitingCalls != waiting or commandCalls != commands) {
+    failures.Push(label ": waiting=" waitingCalls " commands=" commandCalls
+      . ", expected waiting=" waiting " commands=" commands)
+  }
+}
+
+Komorebi.DefineProp("isRunning", { Get: isRunningStub })
 Komorebi.DefineProp("togglePause", { Call: togglePauseStub })
 Komorebi.DefineProp("subscribe", { Call: subscribeStub })
 KomorebiTray.DefineProp("waiting", { Call: waitingStub })
-KomorebiEvents.pipe := BadPipe()
+pipe := BadPipe()
+KomorebiEvents.pipe := pipe
 KomorebiTray.currentIcon := "d-1"
 
+; komorebi is gone: wait without sending commands.
 KomorebiEvents.listen()
+if (KomorebiTray.currentIcon != "app") {
+  failures.Push("icon=" KomorebiTray.currentIcon ", expected app")
+}
+expect("absent komorebi", 1, 0)
+
+; komorebi is running but did not join: it may still be starting.
+running := true
+KomorebiEvents.listen()
+expect("first bad pipe", 2, 0)
+
+; It still did not join on retry: it is paused, so resume it once.
+KomorebiEvents.listen()
+expect("second bad pipe", 3, 1)
+
+; The count restarts after a resume.
+KomorebiEvents.listen()
+expect("bad pipe after resume", 4, 1)
+
+; A valid event proves the connection worked and restarts the count.
+pipe.lastErrorCode := 0
+pipe.event := '{"state":{"is_paused":false,"monitors":{"focused":0,"elements":'
+  . '[{"name":"D","workspaces":{"focused":0,"elements":[{"name":"W"}]}}]}}}'
+KomorebiEvents.listen()
+pipe.lastErrorCode := pipe.ERROR_BAD_PIPE
+KomorebiEvents.listen()
+expect("bad pipe after an event", 5, 1)
+
 SetTimer(KomorebiEvents.listener, 0)
 SetTimer(KomorebiEvents.waiter, 0)
 
-if (waitingCalls != 1
-  or KomorebiTray.currentIcon != "app"
-  or commandCalls) {
-  FileAppend(
-    "FAIL: waiting=" waitingCalls
-    " icon=" KomorebiTray.currentIcon
-    " commands=" commandCalls "`n",
-    "*"
-  )
+if (failures.Length) {
+  for failure in failures {
+    FileAppend("FAIL: " failure "`n", "*")
+  }
   ExitApp(1)
 }
 
-FileAppend("PASS: bad pipe enters waiting state.`n", "*")
+FileAppend("PASS: bad pipe waits, then resumes a paused komorebi once.`n", "*")
 ExitApp(0)
