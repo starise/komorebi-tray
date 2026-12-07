@@ -102,6 +102,7 @@ Class KomorebiEvents
         Komorebi.workspaceName := workspaceName
           ? workspaceName
           : "Workspace " workspace
+        KomorebiTray.updateStatus()
       } catch Error as e {
         OutputDebug("Invalid komorebi event: " e.Message)
       }

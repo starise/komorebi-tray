@@ -67,18 +67,37 @@ expectState(label, paused, display, displayName, workspace, workspaceName) {
   }
 }
 
+updateCalls := 0
+updateStub(*) {
+  global updateCalls
+  updateCalls++
+}
+
+expectUpdates(label, expected) {
+  global failures, updateCalls
+  if (updateCalls != expected) {
+    failures.Push(label ": updateStatus=" updateCalls ", expected " expected)
+  }
+  updateCalls := 0
+}
+
 KomorebiEvents.pipe := FakePipe()
+KomorebiTray.DefineProp("updateStatus", { Call: updateStub })
 
 applyEvent(stateEvent(false, 2, 3, "DISPLAY2", "Code"))
 expectState("valid event", 0, 2, "DISPLAY2", 3, "Code")
+expectUpdates("valid event", 1)
 
 applyEvent(stateEvent(true, 1, 2, "DISPLAY1", ""))
 expectState("unnamed workspace", 1, 1, "DISPLAY1", 2, "Workspace 2")
 
 good := stateEvent(false, 2, 3, "DISPLAY2", "Code")
 applyEvent(good)
+updateCalls := 0
 applyEvent(SubStr(good, 1, StrLen(good) // 2))
 expectState("truncated event", 0, 2, "DISPLAY2", 3, "Code")
+applyEvent(good)
+expectUpdates("truncated or unchanged event", 0)
 
 applyEvent(stateEvent(true, 1, 1, , "Mail"))
 expectState("monitor without name", 0, 2, "DISPLAY2", 3, "Code")

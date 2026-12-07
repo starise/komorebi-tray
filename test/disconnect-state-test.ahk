@@ -39,7 +39,6 @@ KomorebiTray.updateStatus()
 
 KomorebiTray.waiting()
 popups := []
-KomorebiTray.updateStatus()
 
 failures := []
 if (Komorebi.display or Komorebi.workspace or Komorebi.isPaused) {
