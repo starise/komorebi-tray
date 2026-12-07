@@ -14,9 +14,4 @@ Class Settings
   static load(key, section) {
     return IniRead(this.configFile, section, key)
   }
-
-  ; Delete a "key=value" from a [section] in the configuration file
-  static delete(key, section) {
-    IniDelete(this.configFile, section, key)
-  }
 }
