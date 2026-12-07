@@ -76,13 +76,16 @@ Class KomorebiEvents
         displayData := state["monitors"]["elements"][display]
         workspace := displayData["workspaces"]["focused"] + 1
         workspaceData := displayData["workspaces"]["elements"][workspace]
+        ; Read every value before assigning any, so a bad event changes nothing.
+        isPaused := state["is_paused"]
+        displayName := displayData["name"]
+        workspaceName := workspaceData["name"]
 
         this.lastEvent := event
-        Komorebi.isPaused := state["is_paused"]
+        Komorebi.isPaused := isPaused
         Komorebi.display := display
-        Komorebi.displayName := displayData["name"]
+        Komorebi.displayName := displayName
         Komorebi.workspace := workspace
-        workspaceName := workspaceData["name"]
         Komorebi.workspaceName := workspaceName
           ? workspaceName
           : "Workspace " workspace
