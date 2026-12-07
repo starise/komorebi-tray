@@ -12,6 +12,6 @@ Class Settings
 
   ; Return the value from a "key=value" placed into a [section]
   static load(key, section) {
-    return IniRead(this.configFile, section, key)
+    return IniRead(this.configFile, section, key, "")
   }
 }

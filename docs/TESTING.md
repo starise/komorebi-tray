@@ -17,6 +17,7 @@ AutoHotkey.exe .\komorebi-tray.ahk
 | Events      | `test/event-state-test.ahk`              | a valid event updates all state; a bad event changes none                     |
 | Pipe/events | `test/pipe-test.ahk` (requires komorebi) | external stop/restart reconnects; malformed/large events do not corrupt state |
 | Settings    | `test/settings-test.ahk`                 | expected key only changes                                                     |
+| Profiles    | `test/profile-selection-test.ahk`        | missing key falls back to the first profile; missing profile shows a popup    |
 | Theme/icons | `test/theme-test.ahk`                    | switch Windows light/dark mode and open the tray menu                         |
 
 Run one script at a time:
