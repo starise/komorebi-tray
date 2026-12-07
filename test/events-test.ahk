@@ -29,6 +29,7 @@ running := false
 failures := []
 
 isRunningStub(*) => running
+noopStub(*) => 0
 
 togglePauseStub(*) {
   global commandCalls
@@ -58,6 +59,7 @@ Komorebi.DefineProp("isRunning", { Get: isRunningStub })
 Komorebi.DefineProp("togglePause", { Call: togglePauseStub })
 Komorebi.DefineProp("subscribe", { Call: subscribeStub })
 KomorebiTray.DefineProp("waiting", { Call: waitingStub })
+KomorebiTray.DefineProp("updateStatus", { Call: noopStub })
 pipe := BadPipe()
 KomorebiEvents.pipe := pipe
 KomorebiTray.currentIcon := "d-1"

@@ -15,8 +15,6 @@ Class KomorebiTray
   static menuPaused := false
   ; Get the current pause menu name
   static pauseName => this.menuPaused ? "Resume" : "Pause"
-  ; Method to update app's current status
-  static statusUpdater := ObjBindMethod(this, "updateStatus")
   ; Theme and icon state.
   static currentIcon := "app"
   static darkMode := false
@@ -113,7 +111,6 @@ Class KomorebiTray
 
   ; Start tray listener
   static start() {
-    SetTimer(this.statusUpdater, 10)
     ; Enable the pause menu
     this.mainMenu.Enable(this.pauseName)
     this.mainMenu.Default := this.pauseName
@@ -127,7 +124,6 @@ Class KomorebiTray
 
   ; Put the tray into a waiting state.
   static waiting() {
-    SetTimer(this.statusUpdater, 0)
     ; Forget the old state so reconnecting shows nothing stale.
     Komorebi.display := 0
     Komorebi.workspace := 0
@@ -139,6 +135,7 @@ Class KomorebiTray
     this.mainMenu.Default := ""
     ; Tray icon in waiting mode
     this.setIcon("app")
+    this.updateStatus()
     A_IconTip := "Waiting for Komorebi..."
     Popup.new("Komorebi disconnected", 2000)
   }
