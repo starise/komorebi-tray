@@ -223,9 +223,16 @@ Class KomorebiTray
   ; Activate a new given profile and disable the previous active one.
   static enableProfile(profile, *) {
     if (KomorebiProfile.active != profile) {
+      previous := KomorebiProfile.active
+      try {
+        KomorebiProfile.enable(profile)
+      } catch Error as e {
+        OutputDebug(e.Message)
+        Popup.new("Profile not found: " profile, 2000)
+        return
+      }
       this.profileMenu.Check(profile)
-      this.profileMenu.Uncheck(KomorebiProfile.active)
-      KomorebiProfile.enable(profile)
+      this.profileMenu.Uncheck(previous)
       Popup.new(profile " activated", 2000)
     }
   }

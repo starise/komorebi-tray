@@ -16,6 +16,7 @@ AutoHotkey.exe .\komorebi-tray.ahk
 | Pipe errors | `test/events-test.ahk`                    | absent komorebi enters waiting state without retrying commands                |
 | Pipe/events | `test/pipe-test.ahk` (requires komorebi) | external stop/restart reconnects; malformed/large events do not corrupt state |
 | Settings    | `test/settings-test.ahk`                 | expected key only changes                                                     |
+| Profiles    | `test/profile-selection-test.ahk`        | missing key falls back to the first profile; missing profile shows a popup    |
 | Theme/icons | `test/theme-test.ahk`                    | switch Windows light/dark mode and open the tray menu                         |
 
 Run one script at a time:
