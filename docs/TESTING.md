@@ -26,6 +26,15 @@ Run one script at a time:
 AutoHotkey.exe .\test\popup-test.ahk
 ```
 
+Events, pipe, settings and profile lifecycle tests exit non-zero on failure
+and print the reason to stdout:
+
+```powershell
+AutoHotkey.exe /ErrorStdOut .\test\settings-test.ahk | Out-String; $LASTEXITCODE
+```
+
+The pipe test fails if komorebi is not running or sends no event within 5 s.
+
 ## By area
 
 - Startup/profile: test with empty config; saved valid/invalid profile;
