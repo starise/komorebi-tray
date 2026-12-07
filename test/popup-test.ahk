@@ -21,7 +21,7 @@ if (multipleLines.height <= singleLine.height) {
 }
 
 if (MonitorGetCount() > 1) {
-  Popup.new("Second monitor", 50, , , , 2)
+  Popup.new("Second monitor", 50, 2)
   MonitorGetWorkArea(2, &left, &top, &right, &bottom)
   WinGetPos(&x, &y, &width, &height, "ahk_id " popupHwnd)
   if (x != Round((left + right - width) / 2)
@@ -32,7 +32,7 @@ if (MonitorGetCount() > 1) {
 
 ; Komorebi can report a physical output that Windows merges in clone mode.
 ; An unavailable monitor must fall back to the primary logical display.
-Popup.new("Unavailable monitor", 50, , , , MonitorGetCount() + 1)
+Popup.new("Unavailable monitor", 50, MonitorGetCount() + 1)
 MonitorGetWorkArea(1, &left, &top, &right, &bottom)
 WinGetPos(&x, &y, &width, &height, "ahk_id " popupHwnd)
 if (x != Round((left + right - width) / 2)

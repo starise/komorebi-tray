@@ -18,7 +18,6 @@ Class Popup
   static hwnd := 0 ; Native GUI window handle.
   static font := 0 ; Native font handle used by DrawText.
   static hideTimer := "" ; One-shot callback that conceals the popup.
-  static styleKey := "" ; Avoid reapplying an unchanged style.
   static chromeWidth := 0 ; Horizontal non-client border size.
   static chromeHeight := 0 ; Vertical non-client border size.
 
@@ -46,10 +45,19 @@ Class Popup
     )
     this.hwnd := this.gui.Hwnd
     this.hideTimer := ObjBindMethod(this, "hide")
-    this.applyStyle(
-      this.DEFAULT_FONT_SIZE,
-      this.DEFAULT_FONT_COLOR,
-      this.DEFAULT_BG_COLOR
+    this.gui.BackColor := this.DEFAULT_BG_COLOR
+    this.textControl.SetFont(
+      "s" this.DEFAULT_FONT_SIZE " c" this.DEFAULT_FONT_COLOR,
+      this.DEFAULT_FONT_NAME
+    )
+    ; Ask the text control for the actual font selected by SetFont.
+    this.font := DllCall(
+      "User32\SendMessage",
+      "Ptr", this.textControl.Hwnd, ; Target control handle.
+      "UInt", this.WM_GETFONT, ; Message identifier.
+      "Ptr", 0, ; Unused wParam.
+      "Ptr", 0, ; Unused lParam.
+      "Ptr" ; Return type: selected font handle.
     )
 
     ; Show exactly once outside every monitor, then make it fully transparent.
@@ -61,16 +69,8 @@ Class Popup
   }
 
   ; Update and reveal the persistent popup without showing or recreating it.
-  static new(
-    message,
-    timer := this.DEFAULT_TIMER,
-    fontSize := this.DEFAULT_FONT_SIZE,
-    fontColor := this.DEFAULT_FONT_COLOR,
-    bgColor := this.DEFAULT_BG_COLOR,
-    monitor := 1
-  ) {
+  static new(message, timer := this.DEFAULT_TIMER, monitor := 1) {
     this.initialize()
-    this.applyStyle(fontSize, fontColor, bgColor)
     textSize := this.measure(message)
     width := textSize.width + this.PADDING_X * 2 + this.chromeWidth
     height := textSize.height + this.PADDING_Y * 2 + this.chromeHeight
@@ -105,30 +105,6 @@ Class Popup
     ; Restart the one-shot hide timer for rapid consecutive workspace changes.
     SetTimer(this.hideTimer, 0)
     SetTimer(this.hideTimer, -timer)
-  }
-
-  ; Apply configurable style and cache the native font used for measurement.
-  static applyStyle(fontSize, fontColor, bgColor) {
-    styleKey := fontSize "|" fontColor "|" bgColor
-    if (styleKey = this.styleKey) {
-      return
-    }
-
-    this.gui.BackColor := bgColor
-    this.textControl.SetFont(
-      "s" fontSize " c" fontColor,
-      this.DEFAULT_FONT_NAME
-    )
-    ; Ask the text control for the actual font selected by SetFont.
-    this.font := DllCall(
-      "User32\SendMessage",
-      "Ptr", this.textControl.Hwnd, ; Target control handle.
-      "UInt", this.WM_GETFONT, ; Message identifier.
-      "Ptr", 0, ; Unused wParam.
-      "Ptr", 0, ; Unused lParam.
-      "Ptr" ; Return type: selected font handle.
-    )
-    this.styleKey := styleKey
   }
 
   ; SetWindowPos expects outer dimensions; controls use client dimensions.
@@ -206,6 +182,5 @@ Class Popup
     this.hwnd := 0
     this.font := 0
     this.hideTimer := ""
-    this.styleKey := ""
   }
 }

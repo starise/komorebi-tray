@@ -7,17 +7,9 @@ Class Komorebi
 
   ; Userprofile komorebi.json file path.
   static userProfileJson => this.USERPROFILE "\komorebi.json"
-  ; Userprofile applications.yaml file path.
-  static userProfileAppYaml => this.USERPROFILE "\applications.yaml"
-  ; Userprofile applications.json file path.
-  static userProfileAppJson => this.USERPROFILE "\applications.json"
 
   ; Default komorebi.json file path.
   static configJson => this.CONFIG_HOME "\komorebi.json"
-  ; Default applications.yaml file path.
-  static configAppYaml => this.CONFIG_HOME "\applications.yaml"
-  ; Default applications.yaml file path.
-  static configAppJson => this.CONFIG_HOME "\applications.json"
 
   ; Return true if komorebi.exe is running in background
   static isRunning => ProcessExist("komorebi.exe")
@@ -103,11 +95,6 @@ Class Komorebi
     this.command(Format("unsubscribe-pipe {}", pipe_name))
   }
 
-  ; Fetch the latest version of applications.json.
-  static getConfigAppJson() {
-    this.command("fetch-app-specific-configuration")
-  }
-
   ; Fetch and create needed configuration files
   static newConfigFiles() {
     ; Download latest komorebi.json example
@@ -121,6 +108,6 @@ Class Komorebi
     FileDelete(this.configJson)
     FileAppend(jsonConfig, this.configJson)
     ; Fetch the latest version of applications.json
-    this.getConfigAppJson()
+    this.command("fetch-app-specific-configuration")
   }
 }

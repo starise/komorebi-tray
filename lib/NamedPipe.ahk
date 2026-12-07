@@ -1,37 +1,17 @@
 class NamedPipe
 {
-  ; Default open mode: read only.
-  DEFAULT_OPEN_MODE := 0x01
-  ; Default pipe mode: type_message | readmode_message | nowait.
-  DEFAULT_PIPE_MODE := 0x04 | 0x02 | 0x01
-  ; Default I/O buffer size: 64KB.
-  DEFAULT_BUFFER_SIZE := 64 * 1024
+  ; I/O buffer size: 64KB.
+  BUFFER_SIZE := 64 * 1024
 
-  ; The handle is invalid.
-  ERROR_INVALID_HANDLE := 6
   ; The pipe has been ended.
   ERROR_BROKEN_PIPE := 109
   ; The pipe state is invalid.
   ERROR_BAD_PIPE := 230
-  ; The pipe is being closed.
-  ERROR_PIPE_BUSY := 231
-  ; The pipe is being closed.
-  ERROR_NO_DATA := 232
   ; There is a process on other end of the pipe.
   ERROR_PIPE_CONNECTED := 535
-  ; Waiting for a process to open the other end of the pipe.
-  ERROR_PIPE_LISTENING := 536
 
-  __New(
-    pipeName, ; Name of the pipe is mandatory.
-    openMode := this.DEFAULT_OPEN_MODE,
-    pipeMode := this.DEFAULT_PIPE_MODE,
-    bufferSize := this.DEFAULT_BUFFER_SIZE
-  ) {
+  __New(pipeName) {
     this.pipeName := pipeName
-    this.openMode := openMode
-    this.pipeMode := pipeMode
-    this.bufferSize := bufferSize
     this.pipeHandle := -1
   }
 
@@ -43,19 +23,16 @@ class NamedPipe
   create() {
     try {
       pipePath := "\\.\pipe\" this.pipeName
-      openMode := this.openMode
-      pipeMode := this.pipeMode
-      bufferSize := this.bufferSize
 
       ; https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-operations
       pipeHandle := DllCall(
         "CreateNamedPipe",
         "Str", pipePath, ; Pipe path name.
-        "UInt", openMode, ; Open mode: access_inbound (read only).
-        "UInt", pipeMode, ; Pipe modes: type_message | readmode_message | nowait.
+        "UInt", 0x01, ; Open mode: access_inbound (read only).
+        "UInt", 0x04 | 0x02 | 0x01, ; Pipe modes: type_message | readmode_message | nowait.
         "UInt", 1, ; Max number of instances.
-        "UInt", bufferSize, ; Output buffer size (in bytes).
-        "UInt", bufferSize, ; Input buffer size (in bytes).
+        "UInt", this.BUFFER_SIZE, ; Output buffer size (in bytes).
+        "UInt", this.BUFFER_SIZE, ; Input buffer size (in bytes).
         "UInt", 0, ; Timeout in milliseconds.
         "Ptr", 0, ; Security attributes (default).
         "Ptr" ; Return type: pointer (handle) to the loaded DLL.
@@ -162,29 +139,6 @@ class NamedPipe
   ; https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--0-499-
   ; https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--500-999-
   errorHandle(message, code) {
-    switch code {
-      case this.ERROR_INVALID_HANDLE:
-        code := "ERROR_INVALID_HANDLE"
-        message := "The handle is invalid."
-      case this.ERROR_BROKEN_PIPE:
-        code := "ERROR_BROKEN_PIPE"
-        message := "The pipe has been ended."
-      case this.ERROR_BAD_PIPE:
-        code := "ERROR_BAD_PIPE"
-        message := "The pipe state is invalid."
-      case this.ERROR_PIPE_BUSY:
-        code := "ERROR_PIPE_BUSY"
-        message := "All pipe instances are busy."
-      case this.ERROR_NO_DATA:
-        code := "ERROR_NO_DATA"
-        message := "The pipe is being closed."
-      case this.ERROR_PIPE_CONNECTED:
-        code := "ERROR_PIPE_CONNECTED"
-        message := "There is a process on other end of the pipe."
-      case this.ERROR_PIPE_LISTENING:
-        code := "ERROR_PIPE_LISTENING"
-        message := "Waiting for a process to open the other end of the pipe."
-    }
-    OutputDebug("[" A_Now "] " String(code) ": " message)
+    OutputDebug("[" A_Now "] Error " code ": " message)
   }
 }
